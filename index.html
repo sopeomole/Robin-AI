@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROBIN AI — Smart Assistant | Made by Eliraz</title>
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI',Inter,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+:root{--cyan:#00e5ff;--gold:#FFD700}
+body{margin:0;background:radial-gradient(600px 400px at 50% -100px,#0e2a4a 0%,#05060a 60%),#05060a;color:#fff;overflow-x:hidden;min-height:100vh}
+header{position:sticky;top:0;z-index:20;background:rgba(5,6,10,.85);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.08);padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px}.logo-icon{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#00e5ff,#2563eb);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 0 20px #00e5ff88}
+.logo b{font-size:20px;letter-spacing:1.5px}.logo b span{color:var(--cyan)}.logo small{display:block;color:#aaa;font-size:10px}
+.live{font-size:11px;background:#0a2a12;border:1px solid #22c55e;color:#22c55e;padding:6px 10px;border-radius:20px}
+.live i{width:7px;height:7px;background:#22c55e;border-radius:50%;display:inline-block}
+.hero{text-align:center;padding:22px 16px 10px}
+.rings{width:190px;height:190px;margin:0 auto;position:relative;cursor:pointer}
+.ring{position:absolute;border-radius:50%;border:2px solid transparent}
+.ring1{inset:0;border-color:rgba(0,229,255,.25);animation:spin 12s linear infinite}
+.ring2{inset:18px;border-color:rgba(255,215,0,.18);animation:spinRev 18s linear infinite}
+.ring3{inset:36px;border:1px dashed rgba(255,255,255,.15);animation:spin 25s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes spinRev{to{transform:rotate(-360deg)}}
+.orb{position:absolute;inset:48px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#7ff7ff,#00e5ff 35%,#1e40af 65%,#020617 95%);box-shadow:0 0 35px #00e5ff;display:flex;align-items:center;justify-content:center;font-size:44px;animation:breathe 2.5s infinite}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.rings.listening .orb{background:radial-gradient(circle at 32% 30%,#ff9a9a,#ff2d55 35%,#7f1d1d 65%,#020617 95%);box-shadow:0 0 35px #ff2d55;animation:breathe .6s infinite}
+.rings.speaking .orb{animation:breathe .4s infinite}
+.orb-label{margin-top:12px;font-size:12px;letter-spacing:2px;color:#888}.orb-label b{color:var(--cyan)}
+.chat{padding:6px 14px;max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:11px 14px;border-radius:18px;font-size:14.5px;line-height:1.5;word-break:break-word}
+.msg.robin{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);border-bottom-left-radius:6px;align-self:flex-start}
+.msg.you{background:linear-gradient(135deg,#00e5ff,#2563eb);color:#000;font-weight:600;border-bottom-right-radius:6px;align-self:flex-end}
+.msg.robin b{color:var(--gold)}
+.typing{display:none;background:rgba(255,255,255,.07);padding:12px 16px;border-radius:18px;align-self:flex-start}
+.typing.show{display:flex;gap:5px}.typing i{width:7px;height:7px;background:#fff;border-radius:50%}
+.input-bar{margin:10px 14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:26px;padding:6px;display:flex;gap:6px;align-items:center}
+.input-bar input{flex:1;background:transparent;border:none;outline:none;color:#fff;font-size:15px;min-width:0;padding-left:8px}
+.input-bar button{width:44px;height:44px;border-radius:50%;border:none;font-size:18px;flex-shrink:0;cursor:pointer}
+.btn-mic{background:#ff2d55;color:#fff}.btn-mic.active{background:#22c55e}.btn-send{background:var(--cyan);color:#000}.btn-file{background:rgba(255,215,0,.2);color:var(--gold)}
+.suggestions{display:flex;gap:7px;overflow-x:auto;padding:2px 14px 8px;scrollbar-width:none}.suggestions::-webkit-scrollbar{display:none}
+.sug{white-space:nowrap;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#ddd;padding:8px 13px;border-radius:20px;font-size:12.5px;cursor:pointer}
+.voice-status{margin:0 14px;padding:9px;border-radius:12px;font-size:12.5px;text-align:center;border:1px solid rgba(255,255,255,.08);color:#aaa}
+.voice-status.ok{border-color:#22c55e;color:#7CFFB2}.voice-status.bad{border-color:#ff2d55;color:#ff9aa5}
+.heard{margin:6px 14px 0;text-align:center;color:var(--gold);font-size:13px;min-height:18px}
+.tabs{display:flex;gap:8px;padding:10px 14px}
+.tab{flex:1;padding:11px 2px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:#ccc;font-weight:700;font-size:11.5px;cursor:pointer}
+.tab.active{background:linear-gradient(135deg,#00e5ff,#2563eb);color:#000}
+.section{display:none}.section.active{display:block}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px 8px}
+.card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:14px}
+.card b{font-size:11px;color:var(--cyan);text-transform:uppercase}.card div{font-size:22px;font-weight:800;margin-top:5px}.card small{color:#888;font-size:11.5px;display:block}
+.bar{height:7px;background:#222;border-radius:20px;margin-top:9px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,#00e5ff,#22c55e)}
+.actions{padding:0 14px 8px;display:flex;flex-direction:column;gap:8px}
+.btn{width:100%;padding:14px;border:none;border-radius:16px;font-weight:800;font-size:14px;cursor:pointer}
+.btn-cyan{background:var(--cyan);color:#000}.btn-dark{background:rgba(255,255,255,.07);color:var(--gold);border:1px solid rgba(255,215,0,.3)}.btn-green{background:#22c55e;color:#000}.btn-red{background:#ff2d55;color:#fff}
+.btn-row{display:flex;gap:8px}.btn-row .btn{flex:1}
+.apps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:0 14px 10px}
+.apps button{padding:13px 4px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:#fff;font-weight:700;cursor:pointer}
+.log{margin:10px 14px;background:rgba(255,255,255,.04);border-radius:16px;padding:12px;max-height:160px;overflow:auto}
+.log-item{font-size:12.5px;padding:7px;border-left:3px solid var(--cyan);margin:6px 0;background:rgba(255,255,255,.03)}
+footer{text-align:center;color:#555;font-size:11px;padding:14px}footer b{color:var(--gold)}
+input[type=text],input[type=number]{width:100%;padding:13px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#fff;font-size:15px}
+#filePreview img,#filePreview video{width:100%;border-radius:14px;margin:8px 0}
+.file-item{padding:10px;background:rgba(255,255,255,.05);border-radius:12px;margin:6px 0;font-size:13px}
+#timerOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);z-index:100;align-items:flex-end;justify-content:center}
+#timerOverlay.show{display:flex}
+.timer-box{background:#0b1220;border:1px solid rgba(0,229,255,.35);border-radius:24px 24px 0 0;padding:20px 18px 26px;width:100%;max-width:520px;box-shadow:0 -10px 40px #00e5ff44;animation:slideUp .3s}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.timer-box h2{margin:0 0 4px;text-align:center;font-size:20px}.timer-box h2 span{color:var(--cyan)}
+.timer-box p{text-align:center;color:#aaa;font-size:13px;margin:0 0 16px}
+.time-row{display:flex;gap:8px;margin:12px 0}
+.time-col{flex:1;text-align:center}.time-col label{font-size:11px;color:#888;letter-spacing:1px}
+.time-col input{text-align:center;font-size:24px;font-weight:800;padding:14px 4px}
+.quick{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+.quick button{flex:1;padding:10px 4px;border-radius:20px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#fff;font-weight:700;cursor:pointer}
+#countdown{display:none;text-align:center;font-size:42px;font-weight:900;color:var(--cyan);letter-spacing:2px;margin:10px 0}
+#countdownTask{text-align:center;color:var(--gold);font-size:14px;min-height:20px}
+.controls{margin:10px 14px;background:rgba(255,255,255,.05);border:1px solid rgba(0,229,255,.25);border-radius:18px;padding:14px}
+.controls h3{margin:0 0 12px;font-size:11px;letter-spacing:2px;color:var(--cyan)}
+.control-row{display:flex;gap:8px}.control-group{flex:1}
+.control-group label{font-size:10px;letter-spacing:1px;color:#888;display:block;margin-bottom:6px}
+.controls select{width:100%;padding:12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#fff;font-weight:700}
+.controls select option{color:#000}
+.switch-row{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12px;letter-spacing:1px;color:#ccc}
+.switch{position:relative;width:52px;height:28px}.switch input{display:none}
+.slider{position:absolute;inset:0;background:#333;border-radius:20px;cursor:pointer}
+.slider:before{content:'';position:absolute;width:22px;height:22px;background:#fff;border-radius:50%;top:3px;left:3px;transition:.3s}
+.switch input:checked+.slider{background:#22c55e}
+.switch input:checked+.slider:before{transform:translateX(24px)}
+</style>
+</head>
+<body>
+<header>
+<div class="logo"><div class="logo-icon">🤖</div><div><b>ROBIN <span>AI</span></b><small>SMART ASSISTANT • MADE BY ELIRAZ</small></div></div>
+<div class="live"><i></i> <span id="clock">--:--</span></div>
+</header>
+
+<div class="hero">
+<div class="rings" id="rings" onclick="listen()"><div class="ring ring1"></div><div class="ring ring2"></div><div class="ring ring3"></div><div class="orb">🤖</div></div>
+<div class="orb-label">Tap orb to talk • <b id="orbState">READY</b></div>
+<div class="voice-status" id="voiceStatus">Checking...</div><div class="heard" id="heardBox"></div>
+</div>
+
+<section class="controls">
+<h3>● ROBIN SYSTEM CONTROLS</h3>
+<div class="control-row">
+  <div class="control-group">
+    <label>AI MODEL</label>
+    <select id="provider-select">
+      <option value="openai" selected>OPENAI BRAIN</option>
+      <option value="groq">GROQ BRAIN</option>
+    </select>
+  </div>
+  <div class="control-group">
+    <label>RESPONSE LENGTH</label>
+    <select id="response-length">
+      <option value="short">SHORT</option>
+      <option value="medium" selected>MEDIUM</option>
+      <option value="detailed">DETAILED</option>
+    </select>
+  </div>
+</div>
+<div class="switch-row">
+  <span>🌐 WEB SEARCH</span>
+  <label class="switch"><input type="checkbox" id="web-search"><span class="slider"></span></label>
+</div>
+</section>
+
+<div class="chat" id="chatBox">
+<div class="msg robin">Hello <b id="chatName">Boss</b> 👋 I'm <b>ROBIN AI</b> by <b>Eliraz</b>.<br><br>Ask me anything like a normal AI 🧠<br>Say <b>“Set timer”</b> ⏰<br>Say <b>“Download TikTok”</b> ⬇️<br>Say <b>“Open storage”</b> 💾</div>
+<div class="typing" id="typing"><i></i><i></i><i></i></div>
+</div>
+
+<div class="suggestions">
+<span class="sug" onclick="ask('What is gravity?')">🧠 What is gravity?</span>
+<span class="sug" onclick="ask('Help me write HTML and CSS code')">💻 Write code</span>
+<span class="sug" onclick="ask('Explain an interesting scientific concept')">✨ Explain something</span>
+<span class="sug" onclick="ask('Set timer')">⏰ Set Timer</span>
+<span class="sug" onclick="ask('Download TikTok')">⬇️ Download TikTok</span>
+<span class="sug" onclick="ask('Open storage')">💾 Storage</span>
+<span class="sug" onclick="ask('What is my battery?')">🔋 Battery</span>
+</div>
+
+<div class="input-bar">
+<button class="btn-file" onclick="pickFile()">📎</button>
+<input id="userInput" placeholder="Ask Robin anything...">
+<button class="btn-mic" id="micBtn" onclick="listen()">🎤</button>
+<button class="btn-send" onclick="sendText()">➤</button>
+</div>
+<div style="padding:0 14px;display:flex;flex-direction:column;gap:8px">
+<button class="btn btn-dark" id="wakeBtn" onclick="toggleWake()">👂 ALWAYS LISTENING: OFF</button>
+<button class="btn btn-green" id="speakBtn" onclick="toggleSpeak()">🔊 ROBIN VOICE: ON</button>
+<button class="btn btn-red" onclick="stopSpeaking()">🛑 STOP TALKING</button>
+</div>
+
+<div class="tabs">
+<button class="tab active" id="tab-device" onclick="showTab('device')">📱 DEVICE</button>
+<button class="tab" id="tab-apps" onclick="showTab('apps')">📂 APPS</button>
+<button class="tab" id="tab-storage" onclick="showTab('storage')">💾 STORAGE</button>
+<button class="tab" id="tab-more" onclick="showTab('more')">⚙️ MORE</button>
+</div>
+
+<div id="sec-device" class="section active">
+<div class="grid">
+<div class="card"><b>🔋 Battery</b><div id="batVal">--%</div><small id="batExtra"></small><div class="bar"><div class="fill" id="batBar" style="width:0%"></div></div></div>
+<div class="card"><b>📶 Network</b><div id="netVal">--</div><small id="netExtra"></small></div>
+<div class="card"><b>⏰ Timer</b><div id="timerCard">--:--</div><small id="timerCardExtra">No timer running</small></div>
+<div class="card"><b>📍 Location</b><div id="locVal" style="font-size:13px">Not allowed</div><small>Only if you allow</small></div>
+</div>
+<div class="actions">
+<button class="btn btn-cyan" onclick="showTimerBox()">⏰ SET TIMER</button>
+<button class="btn btn-green" onclick="scanDevice()">🔍 SCAN MY DEVICE</button>
+</div>
+</div>
+
+<div id="sec-apps" class="section">
+<div class="apps">
+<button onclick="openApp('youtube')">▶️ YouTube</button><button onclick="openApp('whatsapp')">💬 WhatsApp</button><button onclick="openApp('tiktok')">🎵 TikTok</button>
+<button onclick="openApp('telegram')">✈️ Telegram</button><button onclick="openApp('facebook')">📘 Facebook</button><button onclick="openApp('instagram')">📸 Instagram</button>
+<button onclick="openApp('konga')">🛒 Konga</button><button onclick="openApp('jumia')">🛍️ Jumia</button><button onclick="openApp('google')">🔍 Google</button>
+</div>
+<div class="actions">
+<input type="text" id="downloadBox" placeholder="Any app to download... e.g. Spotify, CapCut">
+<button class="btn btn-cyan" onclick="let v=document.getElementById('downloadBox').value.trim();if(v)askDownload(v)">⬇️ DOWNLOAD THIS APP</button>
+</div>
+</div>
+
+<div id="sec-storage" class="section">
+<div class="grid">
+<div class="card"><b>💾 Robin Storage</b><div id="storageUsed">--</div><small id="storageQuota"></small></div>
+<div class="card"><b>📁 Last File</b><div id="lastFile" style="font-size:13px">None yet</div><small></small></div>
+</div>
+<div class="actions">
+<button class="btn btn-cyan" onclick="pickFile()">📄 OPEN FILE FROM STORAGE</button>
+<button class="btn btn-dark" onclick="pickImage()">🖼️ OPEN PHOTO / VIDEO</button>
+<button class="btn btn-dark" onclick="pickFolder()">📂 OPEN FOLDER / SD CARD</button>
+<button class="btn btn-green" onclick="saveNote()">⬇️ SAVE NOTE TO DOWNLOADS</button>
+<div id="filePreview"></div>
+</div>
+<input type="file" id="fileInput" hidden multiple>
+<input type="file" id="imageInput" hidden multiple accept="image/*,video/*,audio/*">
+<input type="file" id="folderInput" hidden webkitdirectory directory multiple>
+</div>
+
+<div id="sec-more" class="section"><div class="actions">
+<button class="btn btn-cyan" onclick="showTimerBox()">⏰ SET TIMER</button>
+<div class="btn-row"><button class="btn btn-dark" onclick="vibrate()">📳 VIBRATE</button><button class="btn btn-dark" onclick="toggleFlash()">🔦 FLASHLIGHT</button></div>
+<button class="btn btn-dark" onclick="speak('Hello Boss, speaker works. I am Robin AI, made by Eliraz.')">🔊 TEST SPEAKER</button>
+<button class="btn btn-dark" onclick="getLocation()">📍 GET MY LOCATION</button>
+</div></div>
+
+<div class="log"><b style="color:#FFD700">📜 LOG</b><div id="logBox"><div class="log-item">ROBIN AI started...</div></div></div>
+<footer><b>ROBIN AI</b> • Made by Eliraz • © 2026</footer>
+
+<div id="timerOverlay">
+  <div class="timer-box">
+    <h2>⏰ Setting <span>Timer...</span></h2>
+    <p>Put your time, Boss. Robin will remind you.</p>
+    <input type="text" id="timerTask" placeholder="Remind me about... e.g. my chores">
+    <div class="time-row">
+      <div class="time-col"><label>HOURS</label><input type="number" id="timerH" value="0" min="0" max="23"></div>
+      <div class="time-col"><label>MINUTES</label><input type="number" id="timerM" value="5" min="0" max="59"></div>
+      <div class="time-col"><label>SECONDS</label><input type="number" id="timerS" value="0" min="0" max="59"></div>
+    </div>
+    <div class="quick">
+      <button onclick="quickTime(0,1,0)">1 min</button><button onclick="quickTime(0,5,0)">5 min</button>
+      <button onclick="quickTime(0,10,0)">10 min</button><button onclick="quickTime(0,30,0)">30 min</button>
+      <button onclick="quickTime(1,0,0)">1 hour</button>
+    </div>
+    <div id="countdown">00:00</div><div id="countdownTask"></div>
+    <div class="btn-row" style="margin-top:14px">
+      <button class="btn btn-dark" onclick="closeTimerBox()">✖ CLOSE</button>
+      <button class="btn btn-red" id="cancelTimerBtn" onclick="cancelTimer()" style="display:none">🛑 CANCEL</button>
+      <button class="btn btn-green" id="startTimerBtn" onclick="startTimerFromBox()">▶ START TIMER</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let bossName=localStorage.getItem('robin_name')||'Boss';
+let isListening=false,rec=null,wakeOn=false,flashOn=false,streamTrack=null,pendingAction=null;
+let timerInterval=null,timerEnd=0,timerTaskText='';
+let chatHistory=[];
+let speakOn=localStorage.getItem('robin_speak')!=='off';
+let robinVoice=null;
+document.getElementById('chatName').innerText=bossName;
+
+function showTab(t){['device','apps','storage','more'].forEach(x=>{document.getElementById('sec-'+x).classList.toggle('active',x===t);document.getElementById('tab-'+x).classList.toggle('active',x===t)});if(t==='storage')checkStorage()}
+function log(t){let d=document.createElement('div');d.className='log-item';d.innerText=new Date().toLocaleTimeString()+' - '+t;document.getElementById('logBox').prepend(d)}
+function setOrb(s){document.getElementById('rings').className='rings '+s;document.getElementById('orbState').innerText=(s||'READY').toUpperCase()}
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function addChat(who,html){let box=document.getElementById('chatBox');let m=document.createElement('div');m.className='msg '+who;m.innerHTML=html;box.insertBefore(m,document.getElementById('typing'));box.scrollTop=box.scrollHeight}
+
+function loadVoices(){
+  let voices=speechSynthesis.getVoices();
+  robinVoice=
+    voices.find(v=>v.lang==='en-NG') ||
+    voices.find(v=>v.lang.startsWith('en') && /male|david|daniel/i.test(v.name)) ||
+    voices.find(v=>v.lang.startsWith('en-GB')) ||
+    voices.find(v=>v.lang.startsWith('en')) ||
+    voices[0] || null;
+}
+if('speechSynthesis' in window){
+  loadVoices();
+  speechSynthesis.onvoiceschanged=loadVoices;
+}
+function updateSpeakBtn(){
+  let b=document.getElementById('speakBtn');
+  if(b){
+    b.innerText=speakOn?'🔊 ROBIN VOICE: ON':'🔇 ROBIN VOICE: OFF';
+    b.className='btn '+(speakOn?'btn-green':'btn-dark');
+  }
+}
+function toggleSpeak(){
+  speakOn=!speakOn;
+  localStorage.setItem('robin_speak',speakOn?'on':'off');
+  updateSpeakBtn();
+  if(speakOn) speak('Voice on, '+bossName+'. I can talk now.');
+  else stopSpeaking();
+}
+function stopSpeaking(){
+  try{speechSynthesis.cancel()}catch(e){}
+  setOrb('');
+}
+setTimeout(updateSpeakBtn,100);
+
+function speak(t){
+  addChat('robin',t);
+  log('ROBIN: '+t.replace(/<[^>]*>/g,'').slice(0,90));
+  if(isListening&&rec)try{rec.stop()}catch(e){}
+  if(!speakOn || !('speechSynthesis' in window)){setOrb('');return}
+  try{
+    speechSynthesis.cancel();
+    setOrb('speaking');
+    let clean=t
+      .replace(/<br\s*\/?>/gi,'. ')
+      .replace(/<[^>]*>/g,'')
+      .replace(/[*#`_>]/g,'')
+      .replace(/https?:\/\/\S+/g,'link')
+      .replace(/\s+/g,' ')
+      .trim();
+    let parts=clean.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [clean];
+    let chunks=[];
+    let current='';
+    parts.forEach(p=>{
+      if((current+' '+p).length>180){
+        if(current)chunks.push(current.trim());
+        current=p;
+      }else{
+        current+=' '+p;
+      }
+    });
+    if(current.trim())chunks.push(current.trim());
+    chunks.forEach((chunk,i)=>{
+      let u=new SpeechSynthesisUtterance(chunk);
+      u.lang='en-NG';
+      if(robinVoice)u.voice=robinVoice;
+      u.rate=1;
+      u.pitch=0.9;
+      u.volume=1;
+      if(i===chunks.length-1){
+        u.onend=u.onerror=()=>setOrb('');
+      }
+      speechSynthesis.speak(u);
+    });
+  }catch(e){setOrb('')}
+}
+
+let hasVoice=('webkitSpeechRecognition' in window||'SpeechRecognition' in window);
+let isWA=navigator.userAgent.includes('WhatsApp');
+let vs=document.getElementById('voiceStatus');
+vs.innerText=isWA?'⚠️ Open in Chrome':hasVoice?'✅ Voice Ready — Tap 🎤':'⚠️ Use Chrome for voice';
+vs.className='voice-status '+(hasVoice&&!isWA?'ok':'bad');
+
+setInterval(()=>{document.getElementById('clock').innerText=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});document.getElementById('netVal').innerText=navigator.onLine?'ONLINE':'OFFLINE'},1000);
+async function updateBattery(){try{if(navigator.getBattery){let b=await navigator.getBattery(),p=Math.round(b.level*100);document.getElementById('batVal').innerText=p+'%';document.getElementById('batBar').style.width=p+'%';document.getElementById('batExtra').innerText=b.charging?'⚡ Charging':'🔋 Not charging'}}catch(e){}}
+updateBattery();
+function scanDevice(){updateBattery();speak(`Scan complete, ${bossName}. Battery ${document.getElementById('batVal').innerText}.`)}
+function getLocation(){navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{document.getElementById('locVal').innerText=p.coords.latitude.toFixed(4)+', '+p.coords.longitude.toFixed(4);speak("Found you, "+bossName)},()=>speak("Allow location, "+bossName))}
+
+/* ===== AI BRAIN ===== */
+async function askAI(question){
+  let provider=document.getElementById('provider-select').value;
+  let length=document.getElementById('response-length').value;
+  let webSearch=document.getElementById('web-search').checked;
+  let lengthText=length==='short'?'Answer very short, 1-3 sentences.':length==='detailed'?'Answer in detail with examples and clear headings.':'Answer medium length, clear and helpful.';
+  let system=`You are ROBIN AI, an intelligent digital assistant made by Eliraz, like BRUCE AI the Batcomputer. The user is ${bossName}. Ready to analyse, calculate, research and create. ${lengthText} ${webSearch?'Web search is ON: give the most current information you know, and say clearly if you are unsure about very recent events.':'Web search is OFF.'} Use Nigerian Pidgin only if user uses it.`;
+  document.getElementById('typing').classList.add('show');
+  document.getElementById('orbState').innerText='THINKING';
+  let messages=[{role:'system',content:system},...chatHistory.slice(-6),{role:'user',content:question}];
+  try{
+    let answer='';
+    for(let attempt=0; attempt<3 && !answer; attempt++){
+      try{
+        let res=await fetch('https://api.keyapiaifree.com/v1/chat/completions',{
+          method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({model:'free-ai',messages:messages,stream:false})
+        });
+        if(res.ok){
+          let d=await res.json();
+          answer=(d.choices?.[0]?.message?.content||'').trim();
+        }
+      }catch(e){}
+      if(!answer) await new Promise(r=>setTimeout(r,2000));
+    }
+    if(!answer){
+      try{
+        let convo=chatHistory.slice(-4).map(m=>(m.role==='user'?bossName+': ':'ROBIN: ')+m.content).join('\n');
+        let prompt=system+'\n\n'+(convo?convo+'\n':'')+bossName+': '+question+'\nROBIN:';
+        let res=await fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt)+'?model=openai-fast');
+        if(res.ok) answer=(await res.text()).trim();
+      }catch(e){}
+    }
+    if(!answer) throw new Error('no answer');
+    chatHistory.push({role:'user',content:question},{role:'assistant',content:answer});
+    if(chatHistory.length>14)chatHistory=chatHistory.slice(-14);
+    log('AI: '+provider.toUpperCase()+' / '+length.toUpperCase()+' / WEB '+(webSearch?'ON':'OFF'));
+    return answer;
+  }catch(e){
+    return "I couldn't complete that request, "+bossName+". Please ask me again.";
+  }finally{
+    document.getElementById('typing').classList.remove('show');
+  }
+}
+
+/* ===== TIMER BOX ===== */
+function showTimerBox(task){
+  document.getElementById('timerOverlay').classList.add('show');
+  if(task)document.getElementById('timerTask').value=task;
+  speak(`Setting timer, ${bossName}. Put the time you want.`);
+  setTimeout(()=>document.getElementById('timerM').focus(),300);
+}
+function closeTimerBox(){document.getElementById('timerOverlay').classList.remove('show')}
+document.getElementById('timerOverlay').addEventListener('click',e=>{if(e.target.id==='timerOverlay')closeTimerBox()});
+function quickTime(h,m,s){document.getElementById('timerH').value=h;document.getElementById('timerM').value=m;document.getElementById('timerS').value=s}
+function startTimerFromBox(){
+  let total=((parseInt(timerH.value)||0)*3600)+((parseInt(timerM.value)||0)*60)+(parseInt(timerS.value)||0);
+  if(total<=0){alert('Boss, put a time first. Example: 5 minutes.');return}
+  timerTaskText=document.getElementById('timerTask').value.trim()||'your reminder';
+  timerEnd=Date.now()+total*1000;clearInterval(timerInterval);
+  document.getElementById('countdown').style.display='block';
+  document.getElementById('cancelTimerBtn').style.display='block';
+  document.getElementById('startTimerBtn').innerText='↻ RESTART';
+  document.getElementById('countdownTask').innerText='🔔 '+timerTaskText;
+  let when=new Date(timerEnd).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  speak(`Timer started, ${bossName}. I will remind you about <b>${esc(timerTaskText)}</b> at ${when}.`);
+  updateCountdown();timerInterval=setInterval(updateCountdown,500);
+}
+function fmt(sec){sec=Math.max(0,Math.ceil(sec));let h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return (h?String(h).padStart(2,'0')+':':'')+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
+function updateCountdown(){
+  let left=(timerEnd-Date.now())/1000;
+  document.getElementById('countdown').innerText=fmt(left);
+  document.getElementById('timerCard').innerText=fmt(left);
+  document.getElementById('timerCardExtra').innerText=timerTaskText;
+  if(left<=0){
+    clearInterval(timerInterval);timerInterval=null;
+    document.getElementById('countdown').innerText='00:00';
+    document.getElementById('timerCard').innerText='DONE 🔔';
+    if(navigator.vibrate)navigator.vibrate([500,200,500,200,500]);
+    speak(`🔔 Boss! Time up! Reminder: <b>${esc(timerTaskText)}</b>!`);
+    setTimeout(()=>alert('🔔 ROBIN TIMER\n\nBoss, time for: '+timerTaskText),300);
+  }
+}
+function cancelTimer(){
+  clearInterval(timerInterval);timerInterval=null;
+  document.getElementById('countdown').style.display='none';
+  document.getElementById('countdownTask').innerText='';
+  document.getElementById('cancelTimerBtn').style.display='none';
+  document.getElementById('startTimerBtn').innerText='▶ START TIMER';
+  document.getElementById('timerCard').innerText='--:--';
+  document.getElementById('timerCardExtra').innerText='No timer running';
+  speak('Timer cancelled, '+bossName+'.');
+}
+
+/* DOWNLOAD ANY APP */
+const playStoreApps={tiktok:'com.zhiliaoapp.musically',whatsapp:'com.whatsapp',youtube:'com.google.android.youtube',instagram:'com.instagram.android',facebook:'com.facebook.katana',telegram:'org.telegram.messenger',spotify:'com.spotify.music',capcut:'com.lemon.lvoverseas',snapchat:'com.snapchat.android',konga:'com.konga.online',jumia:'com.jumia.android',pubg:'com.tencent.ig',roblox:'com.roblox.client',netflix:'com.netflix.mediaclient'};
+function askDownload(app){app=app.toLowerCase().trim();pendingAction={app};speak(`Are you sure you want to download <b>${esc(app)}</b>, ${bossName}? Say <b>yes</b> or <b>no</b>.`)}
+function startDownload(app){let id=playStoreApps[app];let link=id?'https://play.google.com/store/apps/details?id='+id:'https://play.google.com/store/search?q='+encodeURIComponent(app)+'&c=apps';speak(`Okay ${bossName}, starting download for <b>${esc(app)}</b>. Tap Install in Play Store.`);setTimeout(()=>window.open(link,'_blank'),800)}
+
+/* STORAGE */
+async function checkStorage(){if(navigator.storage&&navigator.storage.estimate){let e=await navigator.storage.estimate();document.getElementById('storageUsed').innerText=(e.usage/1048576).toFixed(2)+' MB';document.getElementById('storageQuota').innerText='of '+(e.quota/1048576).toFixed(0)+' MB'}}
+function pickFile(){showTab('storage');document.getElementById('fileInput').click()}
+function pickImage(){showTab('storage');document.getElementById('imageInput').click()}
+function pickFolder(){showTab('storage');document.getElementById('folderInput').click()}
+function handleFiles(files){if(!files.length)return;let html='<b style="color:#FFD700">Files: '+files.length+'</b>';[...files].slice(0,20).forEach(f=>{html+=`<div class="file-item">📄 <b>${esc(f.name)}</b><br><small>${(f.size/1024).toFixed(1)} KB</small>`;if(f.type.startsWith('image/'))html+=`<img src="${URL.createObjectURL(f)}">`;html+='</div>'});document.getElementById('filePreview').innerHTML=html;document.getElementById('lastFile').innerText=files[0].name;speak(`Opened <b>${files.length} file(s)</b>, ${bossName}.`)}
+['fileInput','imageInput','folderInput'].forEach(id=>document.getElementById(id).addEventListener('change',e=>handleFiles(e.target.files)));
+function saveNote(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['ROBIN Note '+new Date()],{type:'text/plain'}));a.download='ROBIN-AI-note.txt';a.click();speak("Saved to Downloads, "+bossName)}
+
+function openApp(name){name=name.toLowerCase();let web='https://www.google.com/search?q='+encodeURIComponent(name),label=name;
+if(name.includes('youtube')){web='https://www.youtube.com';label='YouTube'}else if(name.includes('whatsapp')){web='https://web.whatsapp.com';label='WhatsApp'}else if(name.includes('tiktok')){web='https://www.tiktok.com';label='TikTok'}else if(name.includes('telegram')){web='https://web.telegram.org';label='Telegram'}else if(name.includes('facebook')){web='https://www.facebook.com';label='Facebook'}else if(name.includes('instagram')){web='https://www.instagram.com';label='Instagram'}else if(name.includes('konga')){web='https://www.konga.com';label='Konga'}else if(name.includes('jumia')){web='https://www.jumia.com.ng';label='Jumia'}else if(name.includes('storage')){pickFile();return}
+speak(`Opening <b>${esc(label)}</b>, ${bossName}...`);window.open(web,'_blank')}
+
+/* VOICE */
+function listen(){
+ if(isListening){try{rec.stop()}catch(e){}return}
+ if(!hasVoice){addChat('robin',"Voice needs <b>Chrome</b>. Type instead.");return}
+ stopSpeaking();
+ let Rec=window.SpeechRecognition||window.webkitSpeechRecognition;rec=new Rec();rec.lang='en-NG';rec.interimResults=true;isListening=true;setOrb('listening');
+ document.getElementById('micBtn').classList.add('active');document.getElementById('heardBox').innerText='🎤 Listening...';
+ let to=setTimeout(()=>{if(isListening)try{rec.stop()}catch(e){}},8000);
+ rec.onresult=e=>{let f='',i='';for(let x=0;x<e.results.length;x++){e.results[x].isFinal?f+=e.results[x][0].transcript:i+=e.results[x][0].transcript}let s=f||i;if(s){document.getElementById('heardBox').innerText='You said: "'+s+'"';document.getElementById('userInput').value=s}if(f){clearTimeout(to);try{rec.stop()}catch(e){}}};
+ rec.onerror=e=>{clearTimeout(to);isListening=false;setOrb('');document.getElementById('micBtn').classList.remove('active');addChat('robin',"Voice error: <b>"+e.error+"</b>")};
+ rec.onend=()=>{clearTimeout(to);let was=isListening;isListening=false;setOrb('');document.getElementById('micBtn').classList.remove('active');let txt=document.getElementById('userInput').value.trim();if(txt&&was)ask(txt);if(wakeOn)setTimeout(listen,1000)};
+ try{rec.start()}catch(e){isListening=false;setOrb('')}
+}
+function toggleWake(){wakeOn=!wakeOn;document.getElementById('wakeBtn').innerText=wakeOn?'👂 ALWAYS LISTENING: ON':'👂 ALWAYS LISTENING: OFF';if(wakeOn)listen()}
+function sendText(){let v=document.getElementById('userInput').value.trim();if(v){document.getElementById('userInput').value='';ask(v)}}
+document.getElementById('userInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendText()});
+
+async function ask(raw){
+ addChat('you',esc(raw));
+ let q=raw.toLowerCase().trim().replace('hey robin','').replace(/^robin[,\s]*/,'').trim();
+ if(pendingAction){
+   if(/\b(yes|yeah|sure|ok|okay)\b/.test(q)){let app=pendingAction.app;pendingAction=null;startDownload(app);return}
+   if(/\b(no|cancel|stop)\b/.test(q)){pendingAction=null;speak('Cancelled, '+bossName+'.');return}
+ }
+ if(q.includes('my name is')){let n=raw.split(/my name is/i)[1].trim();bossName=n;localStorage.setItem('robin_name',n);document.getElementById('chatName').innerText=n;speak(`Nice to meet you, <b>${esc(n)}</b>.`);return}
+ if(q.includes('cancel timer')){cancelTimer();return}
+ if(q.includes('set timer')||q==='timer'||q.includes('remind me')){
+   let task=q.replace(/set a timer|set timer|timer|remind me about|remind me to|remind me/g,'').trim();
+   showTimerBox(task&&task.length>2?task:'');return;
+ }
+ if(q.startsWith('download')){
+   let app=q.replace('download','').replace('the app','').replace('app','').trim();
+   if(app)askDownload(app);else speak("Download what, "+bossName+"?");
+   return;
+ }
+ if(q.includes('open storage')||q.includes('open file')){showTab('storage');speak("Opening storage, "+bossName);setTimeout(pickFile,600);return}
+ if(q.startsWith('open ')){let t=q.replace('open','').replace('the','').replace('app','').trim();if(t)openApp(t);return}
+ if(q.includes('battery')&&q.length<30){speak("Battery is <b>"+document.getElementById('batVal').innerText+"</b>, "+bossName);return}
+ if(q.includes('flashlight')||q==='flash'){toggleFlash();return}
+ if(q==='vibrate'){vibrate();return}
+ if(q==='stop talking'||q==='stop'){stopSpeaking();return}
+ let answer=await askAI(raw);
+ speak(esc(answer).replace(/\*\*(.*?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>'));
+}
+function vibrate(){if(navigator.vibrate){navigator.vibrate([200,100,200]);speak("Vibrating, "+bossName)}}
+async function toggleFlash(){try{if(!streamTrack){let s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});streamTrack=s.getVideoTracks()[0]}flashOn=!flashOn;await streamTrack.applyConstraints({advanced:[{torch:flashOn}]});speak(flashOn?"Flashlight ON":"Flashlight OFF")}catch(e){speak("Allow camera, "+bossName)}}
+</script>
+</body>
+</html>
